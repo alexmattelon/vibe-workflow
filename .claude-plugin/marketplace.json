@@ -1,0 +1,14 @@
+{
+  "name": "workflow-tools",
+  "owner": {
+    "name": "Alex Mattelon"
+  },
+  "description": "Claude Code plugins for a structured coding workflow",
+  "plugins": [
+    {
+      "name": "vibe",
+      "source": "./plugins/vibe",
+      "description": "The Vibe Coding Workflow, from blank folder to documented app"
+    }
+  ]
+}

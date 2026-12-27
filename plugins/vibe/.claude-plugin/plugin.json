@@ -1,0 +1,10 @@
+{
+  "name": "vibe",
+  "description": "The Vibe Coding Workflow: specs, architecture, phase execution, validation, fast lane, docs, release, presentations",
+  "version": "1.1.0",
+  "author": {
+    "name": "Alex Mattelon"
+  },
+  "repository": "https://github.com/alexmattelon/vibe-workflow",
+  "license": "MIT"
+}

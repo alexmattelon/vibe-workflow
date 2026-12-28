@@ -276,6 +276,9 @@ npx skills@latest add DietrichGebert/ponytail --skill ponytail-audit -g -a claud
 # Installs this skill only. You don't need the full Ponytail plugin, which is always on
 ```
 
+> [!NOTE]
+> The installer may show a **High** risk from Snyk for `ponytail-audit`. The reason is that the audit reads the whole project and looks for passwords or keys left in the code, so Claude could see one. Set up the safety settings below before you run it. If it finds a real password or key, replace it with a new one: deleting it from the code isn't enough.
+
 [**break-ui**](https://github.com/emilkowalski/skills) (optional) — tests screens with difficult data. Only relevant if your projects have a user interface:
 
 ```bash

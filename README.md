@@ -40,6 +40,7 @@
   - [Step 6 — Finishing a branch](#step-6--finishing-a-branch)
     - [When and why to use a feature branch](#when-and-why-to-use-a-feature-branch)
 - [Section 3 — Finalisation](#section-3--finalisation)
+  - [Final audit](#final-audit)
   - [Final design polish (UI projects only)](#final-design-polish-ui-projects-only)
   - [Step 7 — Documentation](#step-7--documentation)
   - [Step 8 — Release (optional)](#step-8--release-optional)
@@ -58,13 +59,13 @@
 
 | When | Run | Model / effort |
 | --- | --- | --- |
-| Once per computer | [Step 0](#step-0--one-time-global-install) installs ([Superpowers](https://github.com/obra/superpowers), [Impeccable](https://impeccable.style), [Design with Intent](https://github.com/ghaida/intent), [RTK](https://github.com/rtk-ai/rtk), [`vibe`](https://github.com/alexmattelon/vibe-workflow) plugin, safety settings) | — |
+| Once per computer | [Step 0](#step-0--one-time-global-install) installs ([Superpowers](https://github.com/obra/superpowers), [Impeccable](https://impeccable.style), [Design with Intent](https://github.com/ghaida/intent), [RTK](https://github.com/rtk-ai/rtk), [`vibe`](https://github.com/alexmattelon/vibe-workflow) plugin, [ponytail-audit](https://github.com/DietrichGebert/ponytail), safety settings) | — |
 | New project — one chat per command | `/vibe:bootstrap [ProjectName]` → `/intent:strategize` (products to sell) → `/vibe:brainstorm` → `/vibe:ux` (UI only) → `/vibe:architecture` → `/vibe:context` → `/vibe:plan` | <img src="assets/opus.svg" alt="Opus" height="20" align="absmiddle"> <img src="assets/medium.svg" alt="medium" height="20" align="absmiddle"> for strategize, brainstorm, UX, architecture and plan, <img src="assets/sonnet.svg" alt="Sonnet" height="20" align="absmiddle"> <img src="assets/low.svg" alt="low" height="20" align="absmiddle"> for bootstrap and context |
 | Each phase — chat 1 | `/vibe:execute N` → `/vibe:close-phase` | <img src="assets/sonnet.svg" alt="Sonnet" height="20" align="absmiddle"> <img src="assets/medium.svg" alt="medium" height="20" align="absmiddle"> |
 | Each phase — chat 2 | `/vibe:validate N` → `/vibe:design-review N` (UI) → `/vibe:finish` → `/superpowers:finishing-a-development-branch` | <img src="assets/opus.svg" alt="Opus" height="20" align="absmiddle"> <img src="assets/medium.svg" alt="medium" height="20" align="absmiddle"> |
 | Small change | `/vibe:quick` followed by your change — Claude proposes fast lane or full loop | <img src="assets/sonnet.svg" alt="Sonnet" height="20" align="absmiddle"> <img src="assets/medium.svg" alt="medium" height="20" align="absmiddle"> |
 | Bug | `/vibe:bug` | <img src="assets/opus.svg" alt="Opus" height="20" align="absmiddle"> <img src="assets/medium.svg" alt="medium" height="20" align="absmiddle"> |
-| End of project | `/vibe:polish` (UI) → `/vibe:docs` → `/vibe:release X.Y.Z` | <img src="assets/sonnet.svg" alt="Sonnet" height="20" align="absmiddle"> <img src="assets/medium.svg" alt="medium" height="20" align="absmiddle"> |
+| End of project | `/ponytail-audit` → `/vibe:polish` (UI) → `/vibe:docs` → `/vibe:release X.Y.Z` | <img src="assets/opus.svg" alt="Opus" height="20" align="absmiddle"> <img src="assets/medium.svg" alt="medium" height="20" align="absmiddle"> for the audit, <img src="assets/sonnet.svg" alt="Sonnet" height="20" align="absmiddle"> <img src="assets/medium.svg" alt="medium" height="20" align="absmiddle"> for the rest |
 | Existing project | `/vibe:takeover` followed by what you plan to do | <img src="assets/opus.svg" alt="Opus" height="20" align="absmiddle"> <img src="assets/medium.svg" alt="medium" height="20" align="absmiddle"> |
 | Showing the project | `/vibe:present` followed by the audience | <img src="assets/sonnet.svg" alt="Sonnet" height="20" align="absmiddle"> <img src="assets/medium.svg" alt="medium" height="20" align="absmiddle"> |
 
@@ -106,7 +107,7 @@
 ## Prerequisites
 
 - [Claude Code](https://code.claude.com/docs/en/overview) 2.1.354 or later, the first version with Opus 5.6 and Sonnet 5.6 (check with `claude --version`, update with `claude update`)
-- [Node.js](https://nodejs.org) 18.19 or later (required by Impeccable)
+- [Node.js](https://nodejs.org) 22.20 or later (required to install Impeccable and the two extra skills)
 - [`jq`](https://jqlang.org), a small command-line tool that the example formatting hook in Step 2.7 uses to read JSON
 - Version control: **[Git](https://git-scm.com) recommended** — see note below
 
@@ -268,6 +269,21 @@ To roll back: restore the files from the previous tag, bump the version again, p
 
 </details>
 
+[**ponytail-audit**](https://github.com/DietrichGebert/ponytail) — checks the whole project at the end, before the design polish and the documentation:
+
+```bash
+npx skills@latest add DietrichGebert/ponytail --skill ponytail-audit -g -a claude-code
+# Installs this skill only. You don't need the full Ponytail plugin, which is always on
+```
+
+[**break-ui**](https://github.com/emilkowalski/skills) (optional) — tests screens with difficult data. Only relevant if your projects have a user interface:
+
+```bash
+npx skills@latest add emilkowalski/skills --skill break-ui -g -a claude-code
+```
+
+Neither skill adds a hook. Claude can also start them by itself when your request matches, for example "audit this codebase".
+
 **Global safety settings** — these rules stop Claude from reading or changing your secret files, in every project. They go in `~/.claude/settings.json` (`%USERPROFILE%\.claude\settings.json` on Windows).
 
 **If the file does not exist or is empty**, paste this as the whole file:
@@ -324,7 +340,7 @@ What the rules do:
 > These rules are an extra layer, not a guarantee. They cover Claude's file tools and common commands such as `cat`, but a script or a recursive search can still read the file. Only Claude Code's [sandbox](https://code.claude.com/docs/en/sandboxing) blocks that. Keep `.env` in `.gitignore` too, and check active rules with `/permissions`.
 
 > [!WARNING]
-> **Third-party tools.** Superpowers, Impeccable, Design with Intent and RTK run with your permissions (RTK even rewrites your shell commands). Before installing or updating, skim the repo and its release notes. Leave auto-update off for third-party marketplaces and update deliberately.
+> **Third-party tools.** Superpowers, Impeccable, Design with Intent, RTK, ponytail-audit and break-ui run with your permissions (RTK even rewrites your shell commands). Before installing or updating, skim the repo and its release notes. Leave auto-update off for third-party marketplaces and update deliberately.
 
 Verify in your terminal:
 
@@ -339,6 +355,7 @@ Then quit and reopen Claude Code (or VS Code, or the desktop app), and open a ne
 
 - Type `/vibe:`. You should see `/vibe:execute` and the other vibe commands.
 - Type `/impeccable`. You should see the Impeccable skill.
+- Type `/ponytail-audit`. You should see the audit skill.
 
 > [!WARNING]
 > You only do Step 0 once. Every new project starts at Step 1. Superpowers skills (brainstorming, writing-plans, executing-plans…) trigger automatically, when you name them in a prompt, or when you type them as `/superpowers:brainstorming`.
@@ -759,6 +776,14 @@ It walks you through these stops, waiting for your OK at each one. The fixes sta
 - **5.4 Fix** — the issues you approve, with minimal changes, then the tests and the affected checks run again.
 - **5.5 Record** — writes in `PROJECT_STATE.md` what was found, fixed, left and not tested, so that the next step can run in a new chat.
 
+**Optional, for important screens: test with difficult data.** Open a new chat with the Step 5 model, and name one screen:
+
+```text
+/break-ui the list of work sessions. When I have chosen what to fix, record the results in docs/PROJECT_STATE.md.
+```
+
+It tries very long names, missing fields, empty lists and 1,000 rows, then reports what broke. Choose what to fix, for example `fix 1, 3`. It adds test data and a switch to show it: both are for development only and must not appear in the published app. Then open a new chat for the design review.
+
 **5.6 — Design review (UI phases only):**
 
 Validating screens can fill most of a chat, and this review needs plenty of room. Run `/context` first. If the chat is less than about half full, stay in it. Otherwise open a new chat with the same model: the review reads what it needs from the project files. Then run:
@@ -850,7 +875,39 @@ When it’s done, if you want to start another phase, open a new chat, run `/vib
 
 # Section 3 — Finalisation
 
-The project is built and validated. This section wraps it up with a final design pass (UI projects), user-facing documentation, and an optional release step.
+The project is built and validated. This section wraps it up with a final audit of the whole project, a final design pass (UI projects), user-facing documentation, and an optional release step.
+
+---
+
+## Final audit
+
+> [!TIP]
+> <img src="assets/opus.svg" alt="Opus" height="20" align="absmiddle">, <img src="assets/medium.svg" alt="medium" height="20" align="absmiddle"> effort. It judges the whole project, and a missed problem reaches your users.
+
+Each phase was validated separately. This step checks the finished project as a whole: bugs, security holes, risky code without tests, slow parts and code to delete. Once the last phase is merged, start a new chat from an up-to-date main and run:
+
+```text
+/ponytail-audit Read docs/PROJECT_STATE.md and docs/ARCHITECTURE.md first, so that you don't report decisions we already made. Run the full test suite too.
+```
+
+The report changes nothing. Its findings are numbered and sorted into "Must fix", "Should fix" and "Nice to have". Fix everything under "Must fix", and choose among the rest. In the same chat, answer with your own numbers:
+
+```text
+Fix 1, 2 and 5. If we use Git, work on a new branch called fix/final-audit, with one commit per fix. For each bug, write a failing test first. Then run the full test suite and try the affected features in the app. Record the audit, the fixes and what we leave for later in docs/PROJECT_STATE.md, and commit that too.
+```
+
+If a fix changes the architecture or needs several sessions, leave it out and plan it as a new phase from [Step 3](#step-3--implementation-plan).
+
+**Then merge the branch**, in the same chat. You don't need `/vibe:validate` here, because each fix has just been tested:
+
+```bash
+/superpowers:finishing-a-development-branch
+```
+
+Without Git, zip the project folder before the fixes and again after them.
+
+> [!NOTE]
+> The audit mostly reads the code, so it can't prove that everything works. Its last lines say what it did not check: try those parts yourself.
 
 ---
 

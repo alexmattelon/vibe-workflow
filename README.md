@@ -68,6 +68,9 @@
 | Existing project | `/vibe:takeover` followed by what you plan to do | <img src="assets/opus.svg" alt="Opus" height="20" align="absmiddle"> <img src="assets/medium.svg" alt="medium" height="20" align="absmiddle"> |
 | Showing the project | `/vibe:present` followed by the audience | <img src="assets/sonnet.svg" alt="Sonnet" height="20" align="absmiddle"> <img src="assets/medium.svg" alt="medium" height="20" align="absmiddle"> |
 
+> [!WARNING]
+> **Type the command, then paste the rest.** In the terminal, if you paste a long prompt with its command, Claude Code can treat it all as plain text, and the command doesn't run. Claude may then say that the command isn't installed. If that happens, run `/clear`, type the command and a space, then paste your text.
+
 ---
 
 ## Key principles
@@ -421,21 +424,29 @@ Brainstorming (2.1) then reads `docs/ux/strategy.md`: strategy covers **why and 
 Run this, replacing the description with your own project:
 
 ```markdown
-/vibe:brainstorm WorkDay — a work tracking app. It detects the active window (or the tab, if it's a browser) and asks the user whether it's for work or not, and whether that is always the case or just for this session (let's discuss the best approach: facebook.com might be for work this time but not the next). It saves the answers and shows graphs of the time spent per window, split between work and not work. Users can create and rename groups, link them to a project, and export the data.
+/vibe:brainstorm WorkDay — an app that shows people how much of their computer time really goes to work. I don't know yet how it should decide what counts as work, how often it can ask before it gets annoying, or what the first version really needs.
+```
+
+Your idea can still be vague: say what you don't know yet. Claude questions you in rounds, with a recommended answer each time, until every decision is settled. You can answer a whole round in one message, for example: "1 yes, 2 yes, 3 no, only on weekdays". It then lists all the decisions and waits for your OK before writing the specs.
+
+**Already clear on everything?** Start with `short:`. Claude then asks one question at a time, and only when the answer changes what gets built:
+
+```markdown
+/vibe:brainstorm short: WorkDay — a work tracking app. It detects the active window (or the tab, if it's a browser) and asks the user whether it's for work or not, and whether that is always the case or just for this session (let's discuss the best approach: facebook.com might be for work this time but not the next). It saves the answers and shows graphs of the time spent per window, split between work and not work. Users can create and rename groups, link them to a project, and export the data.
 ```
 
 The command adds the workflow rules for you: all features before any architecture, one spec file per feature area in docs/specs/, no phases yet, no code. It also makes sure the technology stack, the deployment environment (server access or FTP/SFTP only) and other infrastructure limits are settled.
 
 Claude will not write code. It will:
 
-- Read the existing context first, then ask only the questions whose answer changes what gets built (tech choices, scope, edge cases, data model, deployment…), usually as options with a recommendation
+- Read the existing context and look up facts first, then ask you only for decisions (tech choices, scope, edge cases, data model, deployment…), with a recommendation
 - Run a "builder check": a fresh subagent re-reads the design the way the builder would (the one place brainstorming uses a subagent — expect some extra tokens)
 - Present the emerging spec back to you in sections for validation
 - Explore alternatives you may not have considered
 
 ### 2.2 Answer all questions honestly
 
-Example exchange (Superpowers usually marks a recommended option — accept it or pick another):
+Example questions (accept the recommended answer, or give another). By default they come several at a time, in numbered rounds. With `short:`, they come one by one, as here:
 
 > **Claude:** WorkDay needs OS-level access to detect the active window, which means it essentially must be a **desktop application** of some kind. What's your target platform?
 >
